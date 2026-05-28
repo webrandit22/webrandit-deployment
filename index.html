@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>We Brand It — Deployment Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --surface2: #1e1e1e;
+      --border: #2a2a2a;
+      --accent: #00e5ff;
+      --accent2: #00ff88;
+      --accent3: #ff6b35;
+      --text: #f5f5f5;
+      --muted: #888;
+      --dim: #555;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Mulish', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 60px 24px 100px;
+      overflow-x: hidden;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .wrap { max-width: 1000px; margin: 0 auto; }
+
+    /* HERO */
+    .hero { margin-bottom: 64px; }
+    .hero-eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(0,229,255,0.08);
+      border: 1px solid rgba(0,229,255,0.2);
+      padding: 5px 14px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+    }
+    .tag-green { color: var(--accent2); background: rgba(0,255,136,0.08); border-color: rgba(0,255,136,0.2); }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(56px, 9vw, 110px);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      margin-bottom: 24px;
+    }
+    h1 span { display: block; -webkit-text-stroke: 1px rgba(0,229,255,0.4); color: transparent; }
+
+    .hero-sub {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.7;
+      border-left: 2px solid var(--accent);
+      padding-left: 18px;
+    }
+
+    /* STATS */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin-bottom: 56px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .stat { padding: 24px 20px; background: var(--surface); text-align: center; }
+    .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 42px; color: var(--accent); line-height: 1; margin-bottom: 6px; }
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+
+    /* PHASE HEADER */
+    .phase-header { display: flex; align-items: center; gap: 16px; margin: 56px 0 16px; }
+    .phase-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      color: var(--dim);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .phase-line { flex: 1; height: 1px; background: var(--border); }
+    .phase-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(28px, 4vw, 40px); letter-spacing: 0.04em; margin-bottom: 16px; }
+
+    /* ACCORDION */
+    .steps { display: flex; flex-direction: column; gap: 8px; }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    details[open] { border-color: rgba(0,229,255,0.3); }
+
+    summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover { background: rgba(255,255,255,0.02); }
+
+    .step-badge {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .badge-cyan { background: rgba(0,229,255,0.1); color: var(--accent); border: 1px solid rgba(0,229,255,0.2); }
+    .badge-green { background: rgba(0,255,136,0.1); color: var(--accent2); border: 1px solid rgba(0,255,136,0.2); }
+    .badge-orange { background: rgba(255,107,53,0.1); color: var(--accent3); border: 1px solid rgba(255,107,53,0.2); }
+
+    .summary-text { flex: 1; }
+    .summary-title { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
+    .summary-desc { font-size: 13px; color: var(--muted); }
+
+    .chevron { color: var(--dim); font-size: 18px; transition: transform 0.25s; flex-shrink: 0; }
+    details[open] .chevron { transform: rotate(180deg); color: var(--accent); }
+
+    .step-body { padding: 0 24px 24px; border-top: 1px solid var(--border); }
+    .step-body-inner { padding-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 660px) { .step-body-inner { grid-template-columns: 1fr; } }
+
+    .panel { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+    .panel-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 14px; }
+
+    .action-list { display: flex; flex-direction: column; gap: 8px; }
+    .action-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; background: rgba(0,229,255,0.04); border: 1px solid rgba(0,229,255,0.1); border-radius: 6px; }
+    .action-num { width: 22px; height: 22px; border-radius: 4px; background: rgba(0,229,255,0.15); color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+    .action-text { font-size: 14px; color: #d4d4d4; line-height: 1.55; }
+
+    .code-block { font-family: 'JetBrains Mono', monospace; font-size: 13px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; color: var(--accent2); margin: 8px 0; word-break: break-all; }
+
+    .tip-list { display: flex; flex-direction: column; gap: 7px; }
+    .tip-item { display: flex; gap: 8px; font-size: 13px; color: #aaa; line-height: 1.55; }
+    .tip-dot { color: var(--accent3); flex-shrink: 0; margin-top: 3px; font-size: 8px; }
+
+    .warn-box { margin-top: 12px; padding: 12px 14px; background: rgba(255,107,53,0.06); border: 1px solid rgba(255,107,53,0.2); border-radius: 6px; font-size: 13px; color: #ffb399; line-height: 1.55; }
+    .warn-box strong { color: var(--accent3); }
+
+    /* FLOW */
+    .flow { display: flex; align-items: center; margin: 48px 0; overflow-x: auto; padding: 4px 0; }
+    .flow-node { flex-shrink: 0; text-align: center; padding: 20px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-width: 130px; }
+    .flow-node .icon { font-size: 28px; margin-bottom: 8px; }
+    .flow-node .name { font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 0.06em; color: var(--text); margin-bottom: 4px; }
+    .flow-node .sub { font-size: 11px; color: var(--muted); }
+    .flow-arrow { flex-shrink: 0; padding: 0 6px; color: var(--dim); font-size: 20px; }
+
+    /* ── MULTI-PROJECT SECTION ── */
+    .rule-box {
+      background: linear-gradient(135deg, rgba(0,229,255,0.06) 0%, rgba(0,255,136,0.04) 100%);
+      border: 1px solid rgba(0,229,255,0.2);
+      border-radius: 14px;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .rule-box-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .rule-box-sub {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 24px;
+      max-width: 680px;
+    }
+
+    .equation {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .eq-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      text-align: center;
+    }
+    .eq-box span { display: block; font-size: 10px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.08em; font-family: 'Mulish', sans-serif; }
+    .eq-arrow { color: var(--accent); font-size: 18px; font-weight: 700; }
+    .eq-result { background: rgba(0,229,255,0.08); border-color: rgba(0,229,255,0.3); color: var(--accent); }
+
+    /* FILE TREE */
+    .tree-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .tree-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .tree-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tree-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-cyan { background: var(--accent); }
+    .dot-green { background: var(--accent2); }
+    .dot-orange { background: var(--accent3); }
+    .tree-header-label { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
+
+    .tree-body { padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 2; }
+    .tree-folder { color: var(--accent); }
+    .tree-file { color: var(--accent2); padding-left: 20px; }
+    .tree-file::before { content: '└── '; color: var(--dim); }
+    .tree-url { font-size: 11px; color: var(--muted); padding-left: 20px; margin-top: -6px; display: block; }
+
+    /* NAMING TABLE */
+    .naming-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+    .naming-table th {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+    .naming-table td {
+      padding: 12px 14px;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      vertical-align: top;
+    }
+    .naming-table tr:last-child td { border-bottom: none; }
+    .naming-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .td-mono { font-family: 'JetBrains Mono', monospace; color: var(--accent2); }
+    .td-url { font-family: 'JetBrains Mono', monospace; color: var(--accent); font-size: 12px; }
+    .td-muted { color: var(--muted); font-size: 13px; }
+
+    /* SAME FILE RULE */
+    .same-file-box {
+      background: rgba(0,255,136,0.05);
+      border: 1px solid rgba(0,255,136,0.2);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .sfb-icon { font-size: 28px; flex-shrink: 0; }
+    .sfb-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 0.04em; color: var(--accent2); margin-bottom: 6px; }
+    .sfb-text { font-size: 14px; color: #aaa; line-height: 1.65; }
+    .sfb-text strong { color: var(--text); }
+
+    /* UPDATE FLOW */
+    .update-steps { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .update-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      color: #ccc;
+    }
+    .update-step-num {
+      width: 24px; height: 24px;
+      border-radius: 4px;
+      background: rgba(0,229,255,0.12);
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* DO/DONT */
+    .dd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 48px; }
+    @media (max-width: 560px) { .dd-grid { grid-template-columns: 1fr; } }
+
+    .dont-box { background: rgba(255,60,60,0.05); border: 1px solid rgba(255,60,60,0.2); border-radius: 12px; padding: 28px; }
+    .do-box { background: rgba(0,255,136,0.05); border: 1px solid rgba(0,255,136,0.2); border-radius: 12px; padding: 28px; }
+    .dd-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 0.06em; margin-bottom: 16px; }
+    .dont-box .dd-title { color: #ff8080; }
+    .do-box .dd-title { color: var(--accent2); }
+    .dd-item { padding: 10px 14px; background: rgba(0,0,0,0.25); border-radius: 6px; font-size: 14px; color: #ccc; margin-bottom: 8px; }
+    .dd-item:last-child { margin-bottom: 0; }
+
+    /* REF */
+    .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .ref-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px; transition: border-color 0.2s; }
+    .ref-card:hover { border-color: rgba(0,229,255,0.3); }
+    .ref-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px; font-weight: 700; }
+    .ref-url { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent); word-break: break-all; }
+    .ref-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    /* FOOTER */
+    .footer-card { margin-top: 64px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 40px; text-align: center; }
+    .footer-card h2 { font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 0.06em; margin-bottom: 8px; }
+    .footer-card p { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
+    .links-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .link-btn { font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 10px 22px; border-radius: 6px; text-decoration: none; font-weight: 600; transition: opacity 0.2s; }
+    .link-btn:hover { opacity: 0.8; }
+    .link-cyan { background: rgba(0,229,255,0.12); color: var(--accent); border: 1px solid rgba(0,229,255,0.3); }
+    .link-green { background: rgba(0,255,136,0.12); color: var(--accent2); border: 1px solid rgba(0,255,136,0.3); }
+    .link-orange { background: rgba(255,107,53,0.12); color: var(--accent3); border: 1px solid rgba(255,107,53,0.3); }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .hero, .stats, details, .flow, .dd-grid, .footer-card, .rule-box, .tree-grid, .same-file-box { animation: fadeUp 0.5s ease both; }
+
+    @media (max-width: 600px) {
+      body { padding: 40px 16px 80px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .flow { flex-direction: column; }
+      .flow-arrow { transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">
+      <div class="tag">WE BRAND IT</div>
+      <div class="tag tag-green">INTERNAL REFERENCE</div>
+    </div>
+    <h1>Deploy<span>Anything.</span></h1>
+    <p class="hero-sub">
+      The exact workflow used to take a project from a file on your desktop
+      to a live URL using VS Code, GitHub, and Vercel. No terminal. No coding experience required.
+    </p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><div class="stat-num">9</div><div class="stat-label">Total Steps</div></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">Tools Used</div></div>
+    <div class="stat"><div class="stat-num">0</div><div class="stat-label">Terminal Commands</div></div>
+    <div class="stat"><div class="stat-num">~10</div><div class="stat-label">Minutes Total</div></div>
+  </div>
+
+  <!-- FLOW -->
+  <div class="flow">
+    <div class="flow-node"><div class="icon">💻</div><div class="name">VS Code</div><div class="sub">Write the code</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node"><div class="icon">🐙</div><div class="name">GitHub</div><div class="sub">Store the code</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node"><div class="icon">▲</div><div class="name">Vercel</div><div class="sub">Deploy the code</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node"><div class="icon">🌐</div><div class="name">Live URL</div><div class="sub">Send to anyone</div></div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase-header"><div class="phase-num">PHASE 01</div><div class="phase-line"></div></div>
+  <div class="phase-title">Local Setup</div>
+  <div class="steps" id="phase1"></div>
+
+  <!-- PHASE 2 -->
+  <div class="phase-header"><div class="phase-num">PHASE 02</div><div class="phase-line"></div></div>
+  <div class="phase-title">GitHub Upload</div>
+  <div class="steps" id="phase2"></div>
+
+  <!-- PHASE 3 -->
+  <div class="phase-header"><div class="phase-num">PHASE 03</div><div class="phase-line"></div></div>
+  <div class="phase-title">Vercel Deploy</div>
+  <div class="steps" id="phase3"></div>
+
+  <!-- ══════════════════════════════════════════
+       MULTI-PROJECT SECTION
+  ══════════════════════════════════════════ -->
+  <div class="phase-header" style="margin-top:72px;">
+    <div class="phase-num">PHASE 04</div>
+    <div class="phase-line"></div>
+  </div>
+  <div class="phase-title">Managing Multiple Projects</div>
+
+  <!-- THE GOLDEN RULE -->
+  <div class="rule-box">
+    <div class="rule-box-title">The Golden Rule</div>
+    <div class="rule-box-sub">
+      Every single project you ever build follows the exact same pattern. One project = one folder on your computer = one repo on GitHub = one deployment on Vercel = one live URL. They are completely separate. They never interfere with each other. Every project can have its own file named <code style="color:var(--accent2);font-family:'JetBrains Mono',monospace;">index.html</code> because they live in different repos.
+    </div>
+    <div class="equation">
+      <div class="eq-box">New Project<span>Start here</span></div>
+      <div class="eq-arrow">→</div>
+      <div class="eq-box">New Folder<span>On your computer</span></div>
+      <div class="eq-arrow">→</div>
+      <div class="eq-box">index.html<span>Inside that folder</span></div>
+      <div class="eq-arrow">→</div>
+      <div class="eq-box">New GitHub Repo<span>Upload the file</span></div>
+      <div class="eq-arrow">→</div>
+      <div class="eq-box eq-result">New Vercel URL<span>Live forever</span></div>
+    </div>
+  </div>
+
+  <!-- SAME FILE NAME IS FINE -->
+  <div class="same-file-box">
+    <div class="sfb-icon">💡</div>
+    <div>
+      <div class="sfb-title">Every project can be called index.html — that's totally fine</div>
+      <div class="sfb-text">
+        <strong>index.html</strong> is just the standard name browsers expect for a homepage. It's like every house having a "front door" — they're all called the same thing but they lead to completely different places. Because each project lives in its own separate GitHub repo, the files never conflict. GitHub and Vercel don't care that two repos both have a file called index.html — they treat each repo as its own isolated world.
+      </div>
+    </div>
+  </div>
+
+  <!-- VISUAL: WHAT YOUR SETUP LOOKS LIKE -->
+  <div class="phase-header" style="margin-top:0; margin-bottom:16px;">
+    <div class="phase-num">VISUAL</div>
+    <div class="phase-line"></div>
+  </div>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:16px;">Here is exactly what your computer folder structure, GitHub, and Vercel look like when you have multiple projects running:</p>
+
+  <div class="tree-grid">
+    <div class="tree-card">
+      <div class="tree-header">
+        <div class="tree-dot dot-cyan"></div>
+        <div class="tree-header-label">💻 Your Computer (Desktop)</div>
+      </div>
+      <div class="tree-body">
+        <div class="tree-folder">📁 wbi-onboarding/</div>
+        <div class="tree-file">index.html</div>
+        <div class="tree-folder" style="margin-top:10px;">📁 wbi-deployment-guide/</div>
+        <div class="tree-file">index.html</div>
+        <div class="tree-folder" style="margin-top:10px;">📁 wbi-client-portal/</div>
+        <div class="tree-file">index.html</div>
+        <div class="tree-folder" style="margin-top:10px;">📁 wbi-proposal-template/</div>
+        <div class="tree-file">index.html</div>
+      </div>
+    </div>
+
+    <div class="tree-card">
+      <div class="tree-header">
+        <div class="tree-dot dot-green"></div>
+        <div class="tree-header-label">🐙 GitHub (your account)</div>
+      </div>
+      <div class="tree-body">
+        <div class="tree-folder">📦 repo: wbi-onboarding</div>
+        <div class="tree-file">index.html</div>
+        <div class="tree-folder" style="margin-top:10px;">📦 repo: wbi-deployment-guide</div>
+        <div class="tree-file">index.html</div>
+        <div class="tree-folder" style="margin-top:10px;">📦 repo: wbi-client-portal</div>
+        <div class="tree-file">index.html</div>
+        <div class="tree-folder" style="margin-top:10px;">📦 repo: wbi-proposal-template</div>
+        <div class="tree-file">index.html</div>
+      </div>
+    </div>
+
+    <div class="tree-card">
+      <div class="tree-header">
+        <div class="tree-dot dot-orange"></div>
+        <div class="tree-header-label">▲ Vercel (live URLs)</div>
+      </div>
+      <div class="tree-body">
+        <div class="tree-folder">🌐 wbi-onboarding.vercel.app</div>
+        <div class="tree-url">Meta onboarding portal</div>
+        <div class="tree-folder" style="margin-top:10px;">🌐 wbi-deployment-guide.vercel.app</div>
+        <div class="tree-url">This guide you're reading</div>
+        <div class="tree-folder" style="margin-top:10px;">🌐 wbi-client-portal.vercel.app</div>
+        <div class="tree-url">Future project</div>
+        <div class="tree-folder" style="margin-top:10px;">🌐 wbi-proposal-template.vercel.app</div>
+        <div class="tree-url">Future project</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAMING CONVENTION TABLE -->
+  <div class="phase-header" style="margin-top:0; margin-bottom:16px;">
+    <div class="phase-num">NAMING</div>
+    <div class="phase-line"></div>
+  </div>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:16px;">Follow this naming pattern for every project. Consistent names make everything easier to find across your computer, GitHub, and Vercel.</p>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:40px;">
+    <table class="naming-table">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Folder Name</th>
+          <th>GitHub Repo</th>
+          <th>Vercel URL</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-muted">Meta Onboarding Portal</td>
+          <td class="td-mono">wbi-onboarding</td>
+          <td class="td-mono">wbi-onboarding</td>
+          <td class="td-url">wbi-onboarding.vercel.app</td>
+        </tr>
+        <tr>
+          <td class="td-muted">This Deployment Guide</td>
+          <td class="td-mono">wbi-deployment-guide</td>
+          <td class="td-mono">wbi-deployment-guide</td>
+          <td class="td-url">wbi-deployment-guide.vercel.app</td>
+        </tr>
+        <tr>
+          <td class="td-muted">Future: Client Portal</td>
+          <td class="td-mono">wbi-client-portal</td>
+          <td class="td-mono">wbi-client-portal</td>
+          <td class="td-url">wbi-client-portal.vercel.app</td>
+        </tr>
+        <tr>
+          <td class="td-muted">Future: Proposal Template</td>
+          <td class="td-mono">wbi-proposal-template</td>
+          <td class="td-mono">wbi-proposal-template</td>
+          <td class="td-url">wbi-proposal-template.vercel.app</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- HOW TO UPDATE AN EXISTING PROJECT -->
+  <div class="phase-header" style="margin-top:0; margin-bottom:16px;">
+    <div class="phase-num">UPDATING</div>
+    <div class="phase-line"></div>
+  </div>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:16px;">Once a project is live, updating it is even simpler than deploying it the first time. Vercel auto-redeploys every time GitHub changes.</p>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;margin-bottom:40px;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.06em;color:var(--accent);margin-bottom:4px;">How to update a live project</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">Do this every time you make a change to any project</div>
+    <div class="update-steps">
+      <div class="update-step"><div class="update-step-num">01</div>Make your changes in VS Code and save (CMD+S)</div>
+      <div class="update-step"><div class="update-step-num">02</div>Go to that project's GitHub repo in your browser</div>
+      <div class="update-step"><div class="update-step-num">03</div>Click on index.html in the repo</div>
+      <div class="update-step"><div class="update-step-num">04</div>Click the pencil edit icon (top right of the file view)</div>
+      <div class="update-step"><div class="update-step-num">05</div>Select all the old code and delete it (CMD+A then delete)</div>
+      <div class="update-step"><div class="update-step-num">06</div>Paste your new code in</div>
+      <div class="update-step"><div class="update-step-num">07</div>Click Commit Changes — Vercel auto-redeploys in ~30 seconds</div>
+    </div>
+    <div class="warn-box" style="margin-top:16px;"><strong>⚠ Alternative:</strong> You can also drag and re-upload the file the same way you did originally. Either method works — the edit method is just faster for small changes.</div>
+  </div>
+
+  <!-- DO/DONT -->
+  <div class="dd-grid">
+    <div class="dont-box">
+      <div class="dd-title">❌ Never Do This</div>
+      <div class="dd-item">Put two projects inside the same folder — each project gets its own folder</div>
+      <div class="dd-item">Name your file index.html.txt — it MUST be index.html exactly</div>
+      <div class="dd-item">Try to sign into GitHub inside VS Code — not needed</div>
+      <div class="dd-item">Paste React code into index.html — convert to standalone HTML first</div>
+      <div class="dd-item">Skip the Commit step on GitHub — the file won't save</div>
+      <div class="dd-item">Use spaces in folder or repo names — always use dashes</div>
+    </div>
+    <div class="do-box">
+      <div class="dd-title">✅ Always Do This</div>
+      <div class="dd-item">One project = one folder = one repo = one Vercel deployment</div>
+      <div class="dd-item">Match the folder name, repo name, and Vercel project name exactly</div>
+      <div class="dd-item">Every project file is named index.html — that's always correct</div>
+      <div class="dd-item">Make repos Public for the free Vercel plan</div>
+      <div class="dd-item">Save in VS Code with CMD+S before uploading anything</div>
+      <div class="dd-item">Wait 30–60 seconds after committing for Vercel to redeploy</div>
+    </div>
+  </div>
+
+  <!-- QUICK LINKS -->
+  <div class="phase-header" style="margin-top:64px;">
+    <div class="phase-num">QUICK LINKS</div>
+    <div class="phase-line"></div>
+  </div>
+  <div class="ref-grid">
+    <div class="ref-card"><div class="ref-label">VS Code</div><div class="ref-url">code.visualstudio.com</div><div class="ref-note">Install once — use forever</div></div>
+    <div class="ref-card"><div class="ref-label">GitHub</div><div class="ref-url">github.com</div><div class="ref-note">New repo for every project</div></div>
+    <div class="ref-card"><div class="ref-label">Vercel Dashboard</div><div class="ref-url">vercel.com/dashboard</div><div class="ref-note">Import repo → Deploy</div></div>
+    <div class="ref-card"><div class="ref-label">URL Pattern</div><div class="ref-url">repo-name.vercel.app</div><div class="ref-note">One unique URL per project</div></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer-card">
+    <h2>You're Live. 🚀</h2>
+    <p>Every time you update a file on GitHub, Vercel auto-redeploys it within 30 seconds.</p>
+    <div class="links-row">
+      <a class="link-btn link-cyan" href="https://github.com" target="_blank">→ GitHub</a>
+      <a class="link-btn link-green" href="https://vercel.com/dashboard" target="_blank">→ Vercel</a>
+      <a class="link-btn link-orange" href="https://code.visualstudio.com" target="_blank">→ VS Code</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const phases = {
+    phase1: [
+      {
+        badge: "STEP 01", badgeClass: "badge-cyan",
+        title: "Download & Install VS Code",
+        desc: "One-time setup — your code editor",
+        actions: ["Go to code.visualstudio.com","Click the big Download button for your OS (Mac or Windows)","Open the installer and follow the steps","Open VS Code when done — you'll use it for every project"],
+        tips: ["You only ever install VS Code once.","VS Code is just a text editor — it doesn't run or host anything itself.","You do NOT need to sign into GitHub inside VS Code. Ignore that prompt."],
+        warn: null, code: null
+      },
+      {
+        badge: "STEP 02", badgeClass: "badge-cyan",
+        title: "Create a Project Folder",
+        desc: "A dedicated home for this specific project — one folder per project, always",
+        actions: ["Right click your Desktop (or wherever you keep projects)","Click New Folder","Name it something clean — no spaces, use dashes","Example: wbi-onboarding","IMPORTANT: This folder is for ONE project only. New project = new folder."],
+        tips: ["Use dashes not spaces in folder names — cleaner for GitHub.","Each project gets its own completely separate folder. Never mix projects together.","Name your folder the same thing you'll name the GitHub repo — keeps everything consistent."],
+        warn: "Never put two different projects inside the same folder. One project = one folder. Always.",
+        code: "wbi-onboarding"
+      },
+      {
+        badge: "STEP 03", badgeClass: "badge-cyan",
+        title: "Create index.html in VS Code",
+        desc: "Your website file — always named index.html, always one per project folder",
+        actions: ["Open VS Code","Click File → Open Folder","Select your project folder (e.g. wbi-onboarding)","In the left sidebar, hover over the folder name","Click the New File icon (paper with a + sign)","Name the file exactly: index.html","Press Enter","Paste your HTML code inside","Save with CMD+S (Mac) or CTRL+S (Windows)"],
+        tips: ["Every project you ever make will have a file called index.html. That's always correct and always intentional.","index.html is the standard name browsers use to find a homepage. It's like every website's front door.","Two projects having the same filename is totally fine — they're in different folders and different repos so they never conflict."],
+        warn: "Mac sometimes adds .txt automatically. Double-check the file shows as index.html not index.html.txt in VS Code's sidebar.",
+        code: "index.html"
+      }
+    ],
+    phase2: [
+      {
+        badge: "STEP 04", badgeClass: "badge-green",
+        title: "Create a GitHub Account",
+        desc: "One-time setup — free cloud storage for code",
+        actions: ["Go to github.com","Click Sign Up","Enter your email, create a password, pick a username","Verify your email","You're in — dashboard will be empty at first, that's normal"],
+        tips: ["GitHub is like Google Drive but specifically for code.","You only create your account once.","Your username will appear in your repo URLs — keep it professional."],
+        warn: null, code: null
+      },
+      {
+        badge: "STEP 05", badgeClass: "badge-green",
+        title: "Create a New Repository",
+        desc: "One repository per project — this is your project's home on GitHub",
+        actions: ["Click the + icon top right of GitHub","Click New Repository","Name it to match your folder — e.g. wbi-onboarding","Set it to Public","Leave everything else at default","Click Create Repository","REPEAT THIS STEP every time you start a new project"],
+        tips: ["Repository = project folder on GitHub. One repo per project, every time.","Match the repo name to your computer folder name — makes it easy to know what's what.","Public repos are required for the free Vercel plan. Private repos need a paid plan."],
+        warn: null, code: "wbi-onboarding"
+      },
+      {
+        badge: "STEP 06", badgeClass: "badge-green",
+        title: "Upload Your index.html",
+        desc: "Drag your file directly into GitHub — no terminal needed",
+        actions: ["On the empty repo page click: 'uploading an existing file'","Drag your index.html from your computer into the GitHub upload area","OR click 'choose your files' and select index.html","Wait for the upload bar to complete","Scroll to the Commit Changes section","Leave the default message or add a short note like 'initial upload'","Click the green Commit Changes button"],
+        tips: ["Committing is like clicking Save on GitHub — don't skip it or the file won't actually save.","After committing you'll see index.html listed inside the repo — that means it worked.","To update this project later: come back to this repo, click index.html, click the pencil icon, replace the code, commit again."],
+        warn: "Do not close the tab while uploading. Wait for the progress bar to fully complete before committing.",
+        code: null
+      }
+    ],
+    phase3: [
+      {
+        badge: "STEP 07", badgeClass: "badge-orange",
+        title: "Create a Vercel Account",
+        desc: "One-time setup — the service that makes your GitHub code a live website",
+        actions: ["Go to vercel.com","Click Sign Up","Choose: Continue with GitHub","Authorize Vercel to access your GitHub","Vercel dashboard opens — your GitHub repos are now visible here"],
+        tips: ["Sign up with GitHub so Vercel can see all your repos automatically.","Free Vercel plan handles everything you need for client portals and internal tools.","You create your Vercel account once. Every future project just gets imported — no new account needed."],
+        warn: null, code: null
+      },
+      {
+        badge: "STEP 08", badgeClass: "badge-orange",
+        title: "Import Your GitHub Repo",
+        desc: "Tell Vercel which repo to deploy — repeat this for every new project",
+        actions: ["In Vercel dashboard click: Add New","Click: Project","You'll see a list of all your GitHub repos","Find the repo you want to deploy and click Import","Vercel scans it — for a plain HTML file it detects everything automatically","Leave ALL settings at default — do not change anything","REPEAT for every new project you want to deploy"],
+        tips: ["You do this once per project. After that, Vercel tracks changes automatically.","For a single index.html you never need to touch any build settings — Vercel handles it.","If you don't see your repo listed, click 'Adjust GitHub App Permissions' and grant access."],
+        warn: null, code: null
+      },
+      {
+        badge: "STEP 09", badgeClass: "badge-orange",
+        title: "Deploy & Go Live",
+        desc: "One click — your site is on the internet",
+        actions: ["Click the Deploy button","Watch the build log — takes 30 to 60 seconds","When you see the confetti animation — you're live","Click Visit or copy the URL shown","Your URL is: your-repo-name.vercel.app","Send to clients, team, or anyone — it works like any normal website"],
+        tips: ["Every time you update the file on GitHub, Vercel auto-redeploys within 30 seconds. You never need to come back here and click Deploy again.","You can connect a custom domain later (e.g. onboarding.webrandit.com) in Vercel's project settings.","Each project gets its own unique URL based on the repo name — that's why consistent naming matters."],
+        warn: null, code: "your-repo-name.vercel.app"
+      }
+    ]
+  };
+
+  function buildPhase(phaseId, steps) {
+    const container = document.getElementById(phaseId);
+    steps.forEach(step => {
+      const el = document.createElement('details');
+      const actionsHTML = step.actions.map((a, i) => `<div class="action-item"><div class="action-num">${String(i+1).padStart(2,'0')}</div><div class="action-text">${a}</div></div>`).join('');
+      const tipsHTML = step.tips.map(t => `<div class="tip-item"><div class="tip-dot">◆</div><div>${t}</div></div>`).join('');
+      const warnHTML = step.warn ? `<div class="warn-box"><strong>⚠ Watch out:</strong> ${step.warn}</div>` : '';
+      const codeHTML = step.code ? `<div class="code-block">${step.code}</div>` : '';
+      el.innerHTML = `
+        <summary>
+          <div class="step-badge ${step.badgeClass}">${step.badge}</div>
+          <div class="summary-text"><div class="summary-title">${step.title}</div><div class="summary-desc">${step.desc}</div></div>
+          <div class="chevron">⌄</div>
+        </summary>
+        <div class="step-body">
+          <div class="step-body-inner">
+            <div class="panel"><div class="panel-title">Exact Steps</div><div class="action-list">${actionsHTML}</div>${codeHTML}</div>
+            <div class="panel"><div class="panel-title">Notes & Tips</div><div class="tip-list">${tipsHTML}</div>${warnHTML}</div>
+          </div>
+        </div>`;
+      container.appendChild(el);
+    });
+  }
+
+  buildPhase('phase1', phases.phase1);
+  buildPhase('phase2', phases.phase2);
+  buildPhase('phase3', phases.phase3);
+</script>
+</body>
+</html>
